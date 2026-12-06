@@ -1,0 +1,11 @@
+CARA PAKAI
+1. Klik kanan file ZIP > Extract All (jangan jalankan dari dalam ZIP).
+2. Tutup semua jendela Excel.
+3. Klik dua kali PASANG.bat, tekan tombol apa saja, tunggu sampai muncul tulisan SELESAI.
+4. Buka 'Aplikasi Raport PAUD.xlsm' yang muncul di folder yang sama. Klik Enable Content.
+5. Ikuti sheet PETUNJUK.
+
+CATATAN
+- Pemasang hanya mengubah satu setelan Excel (akses proyek VBA) selama proses, lalu mengembalikannya.
+- Jika Windows menolak menjalankan: klik kanan file ZIP > Properties > centang Unblock > OK, lalu ekstrak ulang.
+- Jika Word tidak terpasang, tombol Unduh Word tidak berfungsi, tombol PDF tetap bisa.

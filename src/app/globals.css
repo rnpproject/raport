@@ -1559,3 +1559,27 @@ body::after {
     white-space: normal;
   }
 }
+
+
+/* ==================== LOGIN CARD STATS FOOTER ==================== */
+.login-stats {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--glass-divider);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.login-stats strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.login-stats-sep {
+  opacity: 0.55;
+}

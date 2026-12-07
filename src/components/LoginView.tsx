@@ -1,7 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { RaportState } from '@/lib/types';
+
+// Mencegah double-POST dari React StrictMode dalam 1 kali muat halaman,
+// namun tetap menghitung ulang setiap kali halaman dibuka/dimuat ulang.
+let visitPostPromise: Promise<{ ok?: boolean; visits?: number | null; accounts?: number }> | null = null;
 
 interface LoginViewProps {
   supabaseConfigured: boolean;
@@ -18,6 +22,34 @@ export function LoginView({
   const [pin, setPin] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [stats, setStats] = useState<{ visits: number | null; accounts: number } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadStats() {
+      try {
+        if (!visitPostPromise) {
+          visitPostPromise = fetch('/api/stats', {
+            method: 'POST',
+            cache: 'no-store',
+          }).then((res) => res.json());
+        }
+        const data = await visitPostPromise;
+        if (!cancelled && data?.ok) {
+          setStats({
+            visits: typeof data.visits === 'number' ? data.visits : null,
+            accounts: typeof data.accounts === 'number' ? data.accounts : 0,
+          });
+        }
+      } catch {
+        visitPostPromise = null;
+      }
+    }
+    void loadStats();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,6 +187,18 @@ export function LoginView({
         <p className="login-demo-hint">
           Mode Demo memuat data contoh siap pakai dan tersimpan lokal di browser tanpa perlu akun Supabase.
         </p>
+
+        {stats && (
+          <div className="login-stats" aria-label="Statistik penggunaan">
+            <span>
+              Diakses <strong>{(stats.visits ?? 0).toLocaleString('id-ID')}</strong> kali
+            </span>
+            <span className="login-stats-sep">&bull;</span>
+            <span>
+              <strong>{stats.accounts.toLocaleString('id-ID')}</strong> akun terdaftar
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

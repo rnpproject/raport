@@ -43,5 +43,39 @@ alter table public.schools enable row level security;
 grant usage on schema public to service_role;
 grant all on table public.schools to service_role;
 
+-- Tabel statistik ringan untuk menghitung jumlah akses halaman
+create table if not exists public.app_stats (
+  id integer primary key check (id = 1),
+  visit_count bigint not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+insert into public.app_stats (id, visit_count)
+values (1, 0)
+on conflict (id) do nothing;
+
+create or replace function public.increment_visit_count()
+returns bigint
+language plpgsql
+security definer
+as $$
+declare
+  new_count bigint;
+begin
+  insert into public.app_stats (id, visit_count, updated_at)
+  values (1, 1, now())
+  on conflict (id)
+  do update set
+    visit_count = public.app_stats.visit_count + 1,
+    updated_at = now()
+  returning visit_count into new_count;
+  return new_count;
+end;
+$$;
+
+alter table public.app_stats enable row level security;
+grant all on table public.app_stats to service_role;
+grant execute on function public.increment_visit_count() to service_role;
+
 -- Muat ulang schema cache PostgREST agar tabel langsung terbaca oleh API
 notify pgrst, 'reload schema';

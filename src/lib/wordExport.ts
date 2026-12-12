@@ -214,7 +214,7 @@ export function buildWordHtml(
             .join('') +
           `</table>` +
           `<table width="100%" style="margin-top:16pt;font-size:9.5pt;"><tr><td width="58%"></td><td width="42%" align="center">` +
-          `${escapeHtml(formatTitimangsa(sk))}<br>Kepala ${escapeHtml(sk.nama || 'PAUD')}<br><br><br><br>` +
+          `${escapeHtml(formatTitimangsa(sk))}<br>Kepala ${escapeHtml(sk.nama || 'PAUD')}<br><br><br><br><br><br>` +
           `<b>${escapeHtml(sk.kepsek || '')}</b>${sk.nip ? `<br>NIP. ${escapeHtml(sk.nip)}` : ''}` +
           `</td></tr></table>` +
           `<br clear="all" style="page-break-before:always">`;
@@ -304,7 +304,7 @@ export function buildWordHtml(
         `<table width="100%" style="font-size:9.5pt;text-align:center;">` +
         `<tr><td width="33%"></td><td width="34%"></td><td width="33%">${escapeHtml(formatTitimangsa(sk))}</td></tr>` +
         `<tr><td>Orang Tua / Wali</td><td>Kepala ${escapeHtml(sk.nama || 'PAUD')}</td><td>Guru Kelompok</td></tr>` +
-        `<tr><td height="30"></td><td></td><td></td></tr>` +
+        `<tr><td height="65"></td><td></td><td></td></tr>` +
         `<tr><td>(____________________)</td><td><b>${escapeHtml(sk.kepsek || '')}</b></td><td><b>${escapeHtml(sk.guru || '')}</b></td></tr>` +
         `<tr><td></td><td>${sk.nip ? `NIP. ${escapeHtml(sk.nip)}` : ''}</td><td></td></tr>` +
         `</table>`

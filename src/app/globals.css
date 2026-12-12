@@ -1016,7 +1016,7 @@ body::after {
 .rp-pasfoto-img { width: 100%; height: 100%; object-fit: cover; }
 .rp-p2-ttd { display: flex; justify-content: flex-end; margin-top: auto; padding-top: 10pt; font-size: 9pt; }
 .rp-p2-ttd-box { width: 44%; text-align: center; line-height: 1.35; }
-.rp-ttd-space { height: 14mm; }
+.rp-ttd-space { height: 20mm; }
 
 /* Hal 3 Kop & Info Table */
 .rp-kop {
@@ -1162,7 +1162,7 @@ body::after {
   font-size: 9pt;
 }
 .rp-page-content-final .rp-ttd-gap {
-  height: 12mm;
+  height: 20mm;
 }
 .rp-col-g7n { text-align: center !important; vertical-align: middle !important; }
 .rp-col-g7c { text-align: center !important; vertical-align: middle !important; font-weight: 600; }

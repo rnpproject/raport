@@ -205,9 +205,8 @@ export function renderStudentReportHtml(
     (tampil?.g7 !== false ? 1 : 0) +
     1; // Pertumbuhan, Kehadiran, Refleksi, TTD
 
-  // Pada Semester 2 (Genap), hanya tampilkan Laporan Hasil Belajar
-  // dan nomor halaman meneruskan halaman akhir Semester 1 (mulai Hal 8 jika semua bagian aktif)
-  let pageCounter = isSemester2 ? sem1TotalPages : 0;
+  // Pada Semester 2 (Genap), halaman pertama melanjutkan nomor halaman laporan Semester 1.
+  let pageCounter = isSemester2 ? sem1TotalPages - 1 : 0;
   const waveBgUrl = buildWavePatternDataUrl(sk.nama || 'SATUAN PAUD');
 
   function wrapPage(innerHtml: string, halNum: number, extraClass = ''): string {

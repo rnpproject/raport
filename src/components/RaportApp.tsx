@@ -744,7 +744,7 @@ export function RaportApp() {
                 <div className="kpi-val">
                   {lengkapCount} / {filteredStudents.length}
                 </div>
-                <div className="kpi-sub">27 aspek + pertumbuhan</div>
+                <div className="kpi-sub">24 aspek + pertumbuhan</div>
               </div>
               <div className="kpi-card">
                 <div className="kpi-label">Bank Kalimat</div>
@@ -1315,7 +1315,7 @@ export function RaportApp() {
                           <td>{m.panggilan || '-'}</td>
                           <td>{m.nisn || '-'}</td>
                           <td>{m.jk || '-'}</td>
-                          <td>{[m.namaAyah, m.namaIbu].filter(Boolean).join(' / ') || '-'}</td>
+                          <td>{m.namaIbu || '-'}</td>
                           <td>
                             <span
                               className={`status-text ${
@@ -1512,7 +1512,7 @@ export function RaportApp() {
                         ['jd', 'Jati Diri (3)'],
                         ['ls', 'Literasi & STEAM (6)'],
                         ['dpl', '8 Dimensi Profil Lulusan (8)'],
-                        ['g7', '7 Kebiasaan Hebat (7)'],
+                        ['g7', '7 Kebiasaan Hebat (4)'],
                       ] as [NilaiGroupKey, string][]
                     ).map(([gKey, gLbl]) => (
                       <button
@@ -2223,19 +2223,6 @@ export function RaportApp() {
                   />
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Nama Ayah</label>
-                  <input
-                    className="input"
-                    value={studentModal.draft.namaAyah}
-                    onChange={(e) =>
-                      setStudentModal({
-                        ...studentModal,
-                        draft: { ...studentModal.draft, namaAyah: e.target.value },
-                      })
-                    }
-                  />
-                </div>
-                <div className="form-group">
                   <label className="form-label">Nama Ibu</label>
                   <input
                     className="input"
@@ -2244,19 +2231,6 @@ export function RaportApp() {
                       setStudentModal({
                         ...studentModal,
                         draft: { ...studentModal.draft, namaIbu: e.target.value },
-                      })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Pekerjaan Ayah</label>
-                  <input
-                    className="input"
-                    value={studentModal.draft.kerjaAyah}
-                    onChange={(e) =>
-                      setStudentModal({
-                        ...studentModal,
-                        draft: { ...studentModal.draft, kerjaAyah: e.target.value },
                       })
                     }
                   />
@@ -2472,8 +2446,8 @@ export function RaportApp() {
                 <br />
                 <code>
                   Nama Lengkap | Panggilan | NISN | NIK | L/P | Tempat Lahir | Tanggal Lahir |
-                  Agama | Ayah | Ibu | HP | Alamat | Desa | Kecamatan | Kabupaten | Provinsi | Kode
-                  Pos | Kelas
+                  Agama | Ibu | HP | Alamat | Desa | Kecamatan | Kabupaten | Provinsi | Kode
+                  Pos | Kelas | Anak ke | Pekerjaan Ibu
                 </code>
                 <br />
                 <strong>Pembaruan otomatis:</strong> jika <strong>NIK</strong> atau{' '}

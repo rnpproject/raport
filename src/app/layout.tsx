@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import '@fontsource-variable/baloo-2/wght.css';
+import '@fontsource-variable/fredoka/wght.css';
 import './globals.css';
 
 export const metadata: Metadata = {

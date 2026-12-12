@@ -143,13 +143,15 @@ export function getKelompokMurid(murid?: Partial<MuridData>, sekolah?: Partial<S
 export function substitusiKalimat(tpl: string, sekolah?: Partial<SekolahData>, murid?: Partial<MuridData>): string {
   const s = String(tpl || '');
   if (!s) return '';
-  const pang = namaPanggilan(murid);
   const nama = String(murid?.nama || '').trim();
+  const panggilanInput = String(murid?.panggilan || '').trim();
+  const pang =
+    panggilanInput && panggilanInput !== '-' ? namaPanggilan(murid) : nama;
   const sekTampil = String(sekolah?.nama || '').trim() || 'sekolah';
   const kel = getKelompokMurid(murid, sekolah);
   const projTampil = String(sekolah?.namaProjek || '').trim() || 'kokurikuler semester ini';
   return s
-    .replace(/\{panggilan\}/g, pang)
+    .replace(/\{panggilan\}/g, pang ? `Ananda ${pang}` : '')
     .replace(/\{nama\}/g, nama)
     .replace(/\{sekolah\}/g, sekTampil)
     .replace(/\{kelompok\}/g, kel)
@@ -432,6 +434,8 @@ export function parseBulkStudentsText(text: string, defaultKelompok = ''): Murid
   for (let i = startIdx; i < lines.length; i++) {
     const cols = splitRow(lines[i]).map((c) => c.trim());
     if (cols.length === 0) continue;
+    const hasLegacyParentColumns =
+      !hasHeaderRow && (cols.length === 18 || cols.length >= 20) && Boolean(cols[17]);
 
     const getVal = (field: BulkFieldKey, fallbackPos: number): string => {
       if (hasHeaderRow) {
@@ -457,28 +461,29 @@ export function parseBulkStudentsText(text: string, defaultKelompok = ''): Murid
     m.tempatLahir = getVal('tempatLahir', 5);
     m.tanggalLahir = getVal('tanggalLahir', 6);
     m.agama = getVal('agama', 7) || 'Islam';
-    m.namaAyah = getVal('namaAyah', 8);
-    m.namaIbu = getVal('namaIbu', 9);
-    m.hpOrtu = getVal('hpOrtu', 10);
+    m.namaAyah = getVal('namaAyah', hasLegacyParentColumns ? 8 : -1);
+    m.namaIbu = getVal('namaIbu', hasLegacyParentColumns ? 9 : 8);
+    m.hpOrtu = getVal('hpOrtu', hasLegacyParentColumns ? 10 : 9);
 
-    m.alamat = getVal('alamat', 11);
-    m.desa = getVal('desa', 12);
-    m.kecamatan = getVal('kecamatan', 13);
-    m.kabupaten = getVal('kabupaten', 14);
-    m.provinsi = getVal('provinsi', 15);
-    m.kodePos = getVal('kodePos', 16);
+    m.alamat = getVal('alamat', hasLegacyParentColumns ? 11 : 10);
+    m.desa = getVal('desa', hasLegacyParentColumns ? 12 : 11);
+    m.kecamatan = getVal('kecamatan', hasLegacyParentColumns ? 13 : 12);
+    m.kabupaten = getVal('kabupaten', hasLegacyParentColumns ? 14 : 13);
+    m.provinsi = getVal('provinsi', hasLegacyParentColumns ? 15 : 14);
+    m.kodePos = getVal('kodePos', hasLegacyParentColumns ? 16 : 15);
 
-    const kelVal = getVal('kelompok', 17);
+    const kelVal = getVal('kelompok', hasLegacyParentColumns ? 17 : 16);
     if (kelVal) m.kelompok = kelVal;
 
-    if (hasHeaderRow) {
-      const anakKe = getVal('anakKe', -1);
-      const kerjaAyah = getVal('kerjaAyah', -1);
-      const kerjaIbu = getVal('kerjaIbu', -1);
-      if (anakKe) m.anakKe = anakKe;
-      if (kerjaAyah) m.kerjaAyah = kerjaAyah;
-      if (kerjaIbu) m.kerjaIbu = kerjaIbu;
-    }
+    const anakKe = getVal('anakKe', hasLegacyParentColumns ? (cols.length >= 20 ? 18 : -1) : 17);
+    const kerjaAyah = getVal('kerjaAyah', -1);
+    const kerjaIbu = getVal(
+      'kerjaIbu',
+      hasLegacyParentColumns ? (cols.length >= 20 ? 19 : -1) : 18
+    );
+    if (anakKe) m.anakKe = anakKe;
+    if (kerjaAyah) m.kerjaAyah = kerjaAyah;
+    if (kerjaIbu) m.kerjaIbu = kerjaIbu;
 
     results.push(m);
   }

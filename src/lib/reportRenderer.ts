@@ -1,4 +1,5 @@
 import { CURRICULUM, type CurriculumAspectItem } from './curriculum';
+import { COVER_BACKGROUND_SVG } from './coverArtwork';
 import {
   escapeHtml,
   formatTitimangsa,
@@ -113,11 +114,15 @@ function renderIntraTable(
   const rowsHtml = items
     .map((it) => {
       const cap = getDeskripsiAspek(state, studentIndex, it.key);
+      const level = state.murid[studentIndex]?.nilai?.level?.[it.key] || '';
+      const capHtml = level
+        ? `<strong class="rp-cap-level">( ${escapeHtml(level)} )</strong>${cap ? ` ${escapeHtml(cap)}` : ''}`
+        : escapeHtml(cap || '-');
       return (
         `<tr class="${rowClass || 'rp-row-intra'}">` +
         `<td class="rp-col-lingkup"><strong>${escapeHtml(it.title)}</strong></td>` +
         `<td class="rp-col-ref">${escapeHtml(it.desc)}</td>` +
-        `<td class="rp-col-cap">${escapeHtml(cap)}</td>` +
+        `<td class="rp-col-cap">${capHtml}</td>` +
         `</tr>`
       );
     })
@@ -169,17 +174,26 @@ export function renderStudentReportHtml(
   ]
     .filter(Boolean)
     .join(', ');
-  const kontak = [
+  const coverSchoolName = String(sk.nama || 'SATUAN PAUD').toUpperCase();
+  const coverAddress = [addr1, addr2].filter(Boolean).join(', ');
+  const coverContacts = [
     sk.telp ? `Telp. ${sk.telp}` : '',
     sk.email ? `Email: ${sk.email}` : '',
-    sk.web || '',
   ]
     .filter(Boolean)
     .join('   ');
+  const schoolInitials =
+    String(sk.nama || 'PAUD')
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word.charAt(0))
+      .join('')
+      .toUpperCase() || 'PAUD';
 
   const logoCoverHtml = sk.logoDataUrl
     ? `<img src="${sk.logoDataUrl}" alt="Logo Sekolah" class="rp-cover-logo-img">`
-    : '<div class="rp-cover-logo-empty">Logo Sekolah</div>';
+    : `<div class="rp-cover-logo-fallback"><strong>${escapeHtml(schoolInitials)}</strong><span>${escapeHtml(coverSchoolName)}</span></div>`;
 
   const pages: string[] = [];
   const isSemester2 = kodeSemester(sk.semester || '') === '2';
@@ -218,30 +232,42 @@ export function renderStudentReportHtml(
   if (!isSemester2) {
     // ===== HAL 1: SAMPUL =====
     pageCounter++;
+    const ribbonPathId = `rp-cover-ribbon-path-${studentIndex}`;
     const hal1 =
+      COVER_BACKGROUND_SVG +
       `<div class="rp-cover">` +
-      `<div class="rp-cover-top">` +
-      `<div class="rp-cover-title">LAPORAN</div>` +
-      `<div class="rp-cover-title">HASIL BELAJAR MURID</div>` +
-      `<div class="rp-cover-sub">PENDIDIKAN ANAK USIA DINI (PAUD)</div>` +
+      `<div class="rp-cover-row rp-cover-heading-one"><span>LAPORAN</span></div>` +
+      `<div class="rp-cover-row rp-cover-heading-two"><span>HASIL BELAJAR MURID</span></div>` +
+      `<div class="rp-cover-row rp-cover-subheading"><span>PENDIDIKAN ANAK USIA DINI (PAUD)</span></div>` +
+      `<div class="rp-cover-logo">${logoCoverHtml}</div>` +
+      `<svg class="rp-cover-ribbon" viewBox="0 0 232 64" role="img" aria-label="${escapeHtml(coverSchoolName)}">` +
+      `<defs><path id="${ribbonPathId}" d="M39 43.6Q117 57.6 198 42.4"/></defs>` +
+      `<g stroke="#a9c8d4" stroke-width="1.6" stroke-linejoin="round">` +
+      `<path d="M11 2.7 52.5 14.9 51 23.8 26.3 39.1 2 29.4 16.1 20.5Z" fill="#fbf5ea"/>` +
+      `<path d="m225.9 2.7-41.6 12.2 1.5 8.9 24 15.3 25.5-9.7-16.6-8.9Z" fill="#fbf5ea"/>` +
+      `<path d="m32.6 20.5 19.9-5.6-1.5 8.9Z" fill="#f2e9d8"/>` +
+      `<path d="m203.9 19.7-19.6-4.8 1.5 8.9Z" fill="#f2e9d8"/>` +
+      `<path d="M32.6 20.5Q118 38.4 203.9 19.7l7.7 27.6Q118 68.9 25 46.8Z" fill="#fff"/>` +
+      `</g>` +
+      `<text font-family="Baloo 2 Variable,Baloo 2,Fredoka Variable,Arial,sans-serif" font-size="17.5" font-weight="800" fill="#1f4468">` +
+      `<textPath href="#${ribbonPathId}" startOffset="50%" text-anchor="middle" textLength="158" lengthAdjust="spacingAndGlyphs">${escapeHtml(coverSchoolName)}</textPath>` +
+      `</text>` +
+      `</svg>` +
+      `<div class="rp-cover-card"><div class="rp-cover-card-inset"></div></div>` +
+      `<div class="rp-cover-row rp-cover-label-name">NAMA ANAK DIDIK</div>` +
+      `<div class="rp-cover-field rp-cover-field-name">` +
+      `<span>${escapeHtml(String(m.nama || '').toUpperCase())}</span>` +
       `</div>` +
-      `<div class="rp-cover-logo-box">${logoCoverHtml}</div>` +
-      `<div class="rp-cover-mid">` +
-      `<div class="rp-cover-field-lbl">NAMA ANAK DIDIK</div>` +
-      `<div class="rp-cover-box rp-cover-box-nama">${escapeHtml(String(m.nama || '').toUpperCase())}</div>` +
-      `<div class="rp-cover-field-lbl" style="margin-top:16pt;">NOMOR INDUK SISWA NASIONAL (NISN)</div>` +
-      `<div class="rp-cover-box rp-cover-box-nisn">${escapeHtml(m.nisn || '-')}</div>` +
-      `<div class="rp-cover-meta">` +
-      `<div>TAHUN PELAJARAN &nbsp;${escapeHtml(sk.tahunAjaran || '')}</div>` +
-      `<div>KELOMPOK &nbsp;${escapeHtml(getKelompokMurid(m, sk))}</div>` +
-      `</div>` +
-      `</div>` +
-      `<div class="rp-cover-bottom">` +
-      `<div class="rp-cover-sek">${escapeHtml(String(sk.nama || '').toUpperCase())}</div>` +
-      (addr1 ? `<div>${escapeHtml(addr1)}</div>` : '') +
-      (addr2 ? `<div>${escapeHtml(addr2)}</div>` : '') +
-      (kontak ? `<div>${escapeHtml(kontak)}</div>` : '') +
-      `</div>` +
+      `<div class="rp-cover-row rp-cover-label-nisn">NOMOR INDUK SISWA NASIONAL (NISN)</div>` +
+      `<div class="rp-cover-field rp-cover-field-nisn"><span>${escapeHtml(m.nisn || '-')}</span></div>` +
+      `<div class="rp-cover-row rp-cover-year">TAHUN PELAJARAN: ${escapeHtml(sk.tahunAjaran || '-')}</div>` +
+      `<div class="rp-cover-row rp-cover-group">KELOMPOK: ${escapeHtml(getKelompokMurid(m, sk) || '-')}</div>` +
+      `<div class="rp-cover-footer-bar"></div>` +
+      `<img class="rp-cover-kids" src="/avatar.webp" alt="Anak-anak sedang belajar">` +
+      `<div class="rp-cover-row rp-cover-school">${escapeHtml(coverSchoolName)}</div>` +
+      `<div class="rp-cover-row rp-cover-address">${escapeHtml(coverAddress)}</div>` +
+      `<div class="rp-cover-row rp-cover-contacts">${escapeHtml(coverContacts)}</div>` +
+      `<div class="rp-cover-row rp-cover-website">${escapeHtml(sk.web || '')}</div>` +
       `</div>`;
     pages.push(wrapPage(hal1, pageCounter, 'rp-page-cover'));
 
@@ -268,9 +294,7 @@ export function renderStudentReportHtml(
       ['Tempat, Tanggal Lahir', formatTTL(m), false],
       ['Agama', m.agama || '', false],
       ['Anak ke', m.anakKe || '', false],
-      ['Nama Ayah', m.namaAyah || '', false],
       ['Nama Ibu', m.namaIbu || '', false],
-      ['Pekerjaan Ayah', m.kerjaAyah || '', false],
       ['Pekerjaan Ibu', m.kerjaIbu || '', false],
       ['No. HP Orang Tua', m.hpOrtu || '', false],
       ['Alamat', m.alamat || '', false],
@@ -319,6 +343,12 @@ export function renderStudentReportHtml(
     pages.push(wrapPage(hal2, pageCounter));
   }
 
+  const skala = sk.skala;
+  const ketText = `Keterangan: BB = ${skala?.BB || ''};  MB = ${skala?.MB || ''};  BSH = ${
+    skala?.BSH || ''
+  };  BSB = ${skala?.BSB || ''}`;
+  const capaianLegend = `<div class="rp-ket rp-capaian-legend">${escapeHtml(ketText)}</div>`;
+
   // ===== HAL 3: KOP + INFO + 1. INTRAKURIKULER (NAB + JATI DIRI) =====
   pageCounter++;
   const nabContent =
@@ -354,6 +384,7 @@ export function renderStudentReportHtml(
     renderKopAndInfo(state, studentIndex) +
     intraTitle +
     `<div class="rp-dual-tables">${nabContent}${jdContent}</div>` +
+    (tampil?.ls === false && tampil?.projek === false ? capaianLegend : '') +
     `</div>` +
     renderPageFooter(m.nama || '', sekNamaTampil, pageCounter);
   pages.push(wrapPage(hal3, pageCounter));
@@ -370,6 +401,7 @@ export function renderStudentReportHtml(
         CURRICULUM.intrakurikulerGroups[2].items,
         'rp-row-ls'
       ) +
+      (tampil?.projek === false ? capaianLegend : '') +
       `</div>` +
       renderPageFooter(m.nama || '', sekNamaTampil, pageCounter);
     pages.push(wrapPage(hal4, pageCounter));
@@ -381,12 +413,16 @@ export function renderStudentReportHtml(
     const dplRows = CURRICULUM.dplItems
       .map((d) => {
         const cap = getDeskripsiAspek(state, studentIndex, d.key);
+        const level = state.murid[studentIndex]?.nilai?.level?.[d.key] || '';
+        const capHtml = level
+          ? `<strong class="rp-cap-level">( ${escapeHtml(level)} )</strong>${cap ? ` ${escapeHtml(cap)}` : ''}`
+          : escapeHtml(cap || '-');
         return (
           `<tr class="rp-row-dpl">` +
           `<td class="rp-col-no">${d.no}</td>` +
           `<td class="rp-col-dim"><strong>${escapeHtml(d.title)}</strong></td>` +
           `<td class="rp-col-dref">${escapeHtml(d.desc)}</td>` +
-          `<td class="rp-col-dcap">${escapeHtml(cap)}</td>` +
+          `<td class="rp-col-dcap">${capHtml}</td>` +
           `</tr>`
         );
       })
@@ -415,14 +451,15 @@ export function renderStudentReportHtml(
       `</thead>` +
       `<tbody>${dplRows}</tbody>` +
       `</table>` +
+      capaianLegend +
       `</div>` +
       renderPageFooter(m.nama || '', sekNamaTampil, pageCounter);
     pages.push(wrapPage(hal5, pageCounter));
   }
 
   // ===== HAL 6: b. 7 KEBIASAAN MURID INDONESIA HEBAT =====
+  let g7Content = '';
   if (tampil?.g7 !== false) {
-    pageCounter++;
     const g7Prefix = tampil?.projek === false ? '2. Kokurikuler - ' : '';
     const g7Rows = CURRICULUM.g7Items
       .map((g) => {
@@ -438,12 +475,11 @@ export function renderStudentReportHtml(
         );
       })
       .join('');
-    const hal6 =
-      `<div class="rp-page-content">` +
-      `<div class="rp-part-title">${escapeHtml(
+    g7Content =
+      `<div class="rp-part-title rp-final-g7-title">${escapeHtml(
         g7Prefix + (label?.g7 || 'b. Tujuh Kebiasaan Murid Indonesia Hebat')
       )}</div>` +
-      `<table class="rp-table rp-table-g7 rp-table-fill">` +
+      `<table class="rp-table rp-table-g7">` +
       `<colgroup>` +
       `<col style="width:5%">` +
       `<col style="width:18%">` +
@@ -461,10 +497,7 @@ export function renderStudentReportHtml(
       `</tr>` +
       `</thead>` +
       `<tbody>${g7Rows}</tbody>` +
-      `</table>` +
-      `</div>` +
-      renderPageFooter(m.nama || '', sekNamaTampil, pageCounter);
-    pages.push(wrapPage(hal6, pageCounter));
+      `</table>`;
   }
 
   // ===== HAL 7: PERTUMBUHAN, KEHADIRAN, REFLEKSI ORTU, TTD =====
@@ -475,23 +508,18 @@ export function renderStudentReportHtml(
   const sText = n?.sakit !== '' && n?.sakit != null ? `${n.sakit} hari` : '-';
   const iText = n?.izin !== '' && n?.izin != null ? `${n.izin} hari` : '-';
   const aText = n?.alpa !== '' && n?.alpa != null ? `${n.alpa} hari` : '-';
-  const skala = sk.skala;
-  const ketText = `Keterangan: BB = ${skala?.BB || ''};  MB = ${skala?.MB || ''};  BSH = ${
-    skala?.BSH || ''
-  };  BSB = ${skala?.BSB || ''}`;
-
   const hal7 =
-    `<div class="rp-page-content">` +
-    `<div class="rp-sec-bar">DATA PERTUMBUHAN DAN KEHADIRAN</div>` +
+    `<div class="rp-final-growth">` +
+    `<div class="rp-sec-bar" style="text-align:center;padding-top:6pt;">DATA PERTUMBUHAN DAN KEHADIRAN</div>` +
     `<table class="rp-table rp-table-box" style="margin-top:8pt;">` +
-    `<thead><tr class="rp-th-banner"><th colspan="2" style="text-align:left;padding-left:8pt;">PERTUMBUHAN ANAK</th></tr></thead>` +
+    `<thead><tr class="rp-th-banner"><th colspan="2">PERTUMBUHAN ANAK</th></tr></thead>` +
     `<tbody><tr class="rp-box-row">` +
     `<td style="width:50%;text-align:center;">Tinggi Badan : &nbsp;<strong>${escapeHtml(tbText)}</strong></td>` +
     `<td style="width:50%;text-align:center;">Berat Badan : &nbsp;<strong>${escapeHtml(bbText)}</strong></td>` +
     `</tr></tbody>` +
     `</table>` +
     `<table class="rp-table rp-table-box" style="margin-top:10pt;">` +
-    `<thead><tr class="rp-th-banner"><th colspan="3" style="text-align:left;padding-left:8pt;">KEHADIRAN</th></tr></thead>` +
+    `<thead><tr class="rp-th-banner"><th colspan="3">KEHADIRAN</th></tr></thead>` +
     `<tbody><tr class="rp-box-row">` +
     `<td style="width:33.3%;text-align:center;">Sakit : &nbsp;<strong>${escapeHtml(sText)}</strong></td>` +
     `<td style="width:33.3%;text-align:center;">Izin : &nbsp;<strong>${escapeHtml(iText)}</strong></td>` +
@@ -499,10 +527,9 @@ export function renderStudentReportHtml(
     `</tr></tbody>` +
     `</table>` +
     `<table class="rp-table rp-table-box rp-table-refleksi" style="margin-top:12pt;">` +
-    `<thead><tr class="rp-th-banner"><th style="text-align:left;padding-left:8pt;">REFLEKSI ORANG TUA / WALI</th></tr></thead>` +
+    `<thead><tr class="rp-th-banner"><th>REFLEKSI ORANG TUA / WALI</th></tr></thead>` +
     `<tbody><tr><td class="rp-refleksi-cell">${escapeHtml(n?.refleksi || '')}</td></tr></tbody>` +
     `</table>` +
-    `<div class="rp-ket">${escapeHtml(ketText)}</div>` +
     `<div class="rp-ttd-grid">` +
     `<div class="rp-ttd-date-row">` +
     `<div></div><div></div><div>${escapeHtml(formatTitimangsa(sk))}</div>` +
@@ -525,10 +552,14 @@ export function renderStudentReportHtml(
     `<div><strong>${escapeHtml(sk.guru || '')}</strong></div>` +
     `</div>` +
     `</div>` +
-    `</div>` +
-    `</div>` +
-    renderPageFooter(m.nama || '', sekNamaTampil, pageCounter);
-  pages.push(wrapPage(hal7, pageCounter));
+    `</div>`;
+  pages.push(
+    wrapPage(
+      `<div class="rp-page-content rp-page-content-final">${g7Content}${hal7}</div>` +
+        renderPageFooter(m.nama || '', sekNamaTampil, pageCounter),
+      pageCounter
+    )
+  );
 
   return pages.join('');
 }

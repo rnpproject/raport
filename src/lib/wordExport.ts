@@ -1,4 +1,5 @@
 import { CURRICULUM, type CurriculumAspectItem } from './curriculum';
+import { COVER_BACKGROUND_SVG } from './coverArtwork';
 import {
   escapeHtml,
   formatTitimangsa,
@@ -11,7 +12,11 @@ import {
 } from './engine';
 import type { RaportState } from './types';
 
-export function buildWordHtml(state: RaportState, studentIndices: number[]): string {
+export function buildWordHtml(
+  state: RaportState,
+  studentIndices: number[],
+  coverKidsSrc = '/avatar.webp'
+): string {
   const sk = state.sekolah;
   const tampil = sk.tampil;
   const label = sk.label;
@@ -30,16 +35,24 @@ export function buildWordHtml(state: RaportState, studentIndices: number[]): str
       ]
         .filter(Boolean)
         .join(', ');
-      const kontak = [
+      const coverAddress = [addr1, addr2].filter(Boolean).join(', ');
+      const coverContacts = [
         sk.telp ? `Telp. ${sk.telp}` : '',
         sk.email ? `Email: ${sk.email}` : '',
-        sk.web || '',
       ]
         .filter(Boolean)
         .join('   ');
+      const schoolInitials =
+        String(sk.nama || 'PAUD')
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((word) => word.charAt(0))
+          .join('')
+          .toUpperCase() || 'PAUD';
       const logoCover = sk.logoDataUrl
-        ? `<img src="${sk.logoDataUrl}" width="120" height="120" style="object-fit:contain;">`
-        : '';
+        ? `<img src="${sk.logoDataUrl}" width="170" height="170" style="width:170px;height:170px;object-fit:contain;">`
+        : `<div style="width:170px;height:170px;border-radius:50%;background:#e4e6fc;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#1f4468;font-family:'Baloo 2 Variable',Arial,sans-serif;font-size:42pt;font-weight:bold;">${escapeHtml(schoolInitials)}</div>`;
       const logoKop = sk.logoDataUrl
         ? `<img src="${sk.logoDataUrl}" width="56" height="56" style="object-fit:contain;">`
         : '';
@@ -75,14 +88,20 @@ export function buildWordHtml(state: RaportState, studentIndices: number[]): str
           `<th width="40%" style="background:#F1F5F9;border:1px solid #1F2937;">Hasil Capaian Murid</th>` +
           `</tr>` +
           items
-            .map(
-              (it) =>
+            .map((it) => {
+              const cap = getDeskripsiAspek(state, idx, it.key);
+              const level = state.murid[idx]?.nilai?.level?.[it.key] || '';
+              const capHtml = level
+                ? `<b>( ${escapeHtml(level)} )</b>${cap ? ` ${escapeHtml(cap)}` : ''}`
+                : escapeHtml(cap || '-');
+              return (
                 `<tr>` +
                 `<td align="center" valign="top" style="border:1px solid #1F2937;"><b>${escapeHtml(it.title)}</b></td>` +
                 `<td valign="top" style="border:1px solid #1F2937;">${escapeHtml(it.desc)}</td>` +
-                `<td valign="top" style="border:1px solid #1F2937;">${escapeHtml(getDeskripsiAspek(state, idx, it.key))}</td>` +
+                `<td valign="top" style="border:1px solid #1F2937;">${capHtml}</td>` +
                 `</tr>`
-            )
+              );
+            })
             .join('') +
           `</table>`
         );
@@ -109,9 +128,7 @@ export function buildWordHtml(state: RaportState, studentIndices: number[]): str
         ['Tempat, Tanggal Lahir', formatTTL(m)],
         ['Agama', m.agama || ''],
         ['Anak ke', m.anakKe || ''],
-        ['Nama Ayah', m.namaAyah || ''],
         ['Nama Ibu', m.namaIbu || ''],
-        ['Pekerjaan Ayah', m.kerjaAyah || ''],
         ['Pekerjaan Ibu', m.kerjaIbu || ''],
         ['No. HP Orang Tua', m.hpOrtu || ''],
         ['Alamat', m.alamat || ''],
@@ -132,28 +149,40 @@ export function buildWordHtml(state: RaportState, studentIndices: number[]): str
       const ketText = `Keterangan: BB = ${skala?.BB || ''};  MB = ${skala?.MB || ''};  BSH = ${
         skala?.BSH || ''
       };  BSB = ${skala?.BSB || ''}`;
+      const capaianLegend = `<div style="font-size:8pt;font-style:italic;color:#475569;margin-top:3pt;margin-bottom:8pt;">${escapeHtml(ketText)}</div>`;
       const fotoCell = m.fotoDataUrl
         ? `<img src="${m.fotoDataUrl}" width="85" height="113" style="object-fit:cover;">`
         : 'Pas Foto<br>3 x 4';
 
+      const coverBackgroundSvg = COVER_BACKGROUND_SVG.replace(
+        'class="rp-cover-decoration"',
+        'style="position:absolute;left:0;top:0;width:100%;height:100%;"'
+      );
       const coverAndIdentityHtml = isSemester2
         ? ''
-        : `<div align="center" style="padding-top:20pt;">` +
-          `<div style="font-size:22pt;font-weight:bold;">LAPORAN</div>` +
-          `<div style="font-size:22pt;font-weight:bold;">HASIL BELAJAR MURID</div>` +
-          `<div style="font-size:13pt;font-weight:bold;margin-bottom:24pt;">PENDIDIKAN ANAK USIA DINI (PAUD)</div>` +
-          `<div style="margin:24pt 0;">${logoCover}</div>` +
-          `<div style="font-size:10pt;font-weight:bold;margin-top:28pt;margin-bottom:4pt;">NAMA ANAK DIDIK</div>` +
-          `<table width="72%" cellspacing="0" cellpadding="8" style="border-collapse:collapse;"><tr><td align="center" style="border:2px solid #1F2937;font-size:16pt;font-weight:bold;">${escapeHtml(String(m.nama || '').toUpperCase())}</td></tr></table>` +
-          `<div style="font-size:10pt;font-weight:bold;margin-top:16pt;margin-bottom:4pt;">NOMOR INDUK SISWA NASIONAL (NISN)</div>` +
-          `<table width="72%" cellspacing="0" cellpadding="6" style="border-collapse:collapse;"><tr><td align="center" style="border:2px solid #1F2937;font-size:14pt;font-weight:bold;">${escapeHtml(m.nisn || '')}</td></tr></table>` +
-          `<div style="font-size:11pt;font-weight:bold;margin-top:28pt;">TAHUN PELAJARAN &nbsp;${escapeHtml(sk.tahunAjaran || '')}</div>` +
-          `<div style="font-size:11pt;font-weight:bold;margin-top:4pt;">KELOMPOK &nbsp;${escapeHtml(kelMurid)}</div>` +
-          `<div style="font-size:16pt;font-weight:bold;margin-top:60pt;">${escapeHtml(String(sk.nama || '').toUpperCase())}</div>` +
-          `<div style="font-size:10pt;">${escapeHtml(addr1)}</div>` +
-          `<div style="font-size:10pt;">${escapeHtml(addr2)}</div>` +
-          `<div style="font-size:10pt;">${escapeHtml(kontak)}</div>` +
-          `</div>` +
+        : `<div style="position:relative;height:990px;box-sizing:border-box;padding:48px 24px 12px;text-align:center;background:#fff;overflow:hidden;">` +
+          coverBackgroundSvg +
+          `<div style="position:relative;z-index:1;font-family:'Fredoka Variable','Trebuchet MS',Arial,sans-serif;color:#173f5f;">` +
+          `<div style="font-family:'Baloo 2 Variable','Baloo 2',Arial,sans-serif;font-size:42pt;font-weight:800;color:#cf7a3e;line-height:1;">LAPORAN</div>` +
+          `<div style="font-family:'Baloo 2 Variable','Baloo 2',Arial,sans-serif;font-size:30pt;font-weight:800;color:#1f4468;line-height:1;margin-top:5pt;">HASIL BELAJAR MURID</div>` +
+          `<div style="font-family:'Fredoka Variable','Fredoka',Arial,sans-serif;font-size:15pt;font-weight:600;margin-top:14pt;">PENDIDIKAN ANAK USIA DINI (PAUD)</div>` +
+          `<table align="center" cellspacing="0" cellpadding="0" style="margin:34pt auto 0;border-collapse:separate;"><tr><td width="190" height="190" align="center" valign="middle" style="border:5px solid #a9cbd9;outline:2px solid #ecd0a4;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(33,58,84,.2);">${logoCover}</td></tr></table>` +
+          `<table align="center" cellspacing="0" cellpadding="5" style="margin:-5pt auto 25pt;border-collapse:collapse;background:#fff;border:2px solid #a9c8d4;"><tr><td style="font-size:10pt;font-weight:bold;color:#1f4468;">${escapeHtml(String(sk.nama || 'SATUAN PAUD').toUpperCase())}</td></tr></table>` +
+          `<table align="center" width="86%" cellspacing="0" cellpadding="7" style="border-collapse:separate;background:#fff;border:5px solid #a9cbd9;border-radius:24px;">` +
+          `<tr><td align="center" style="font-size:10.5pt;color:#182b3b;">NAMA ANAK DIDIK</td></tr>` +
+          `<tr><td align="center" style="border:2px solid #a9cbd9;border-radius:11px;font-family:'Baloo 2 Variable','Baloo 2',Arial,sans-serif;font-size:16pt;font-weight:800;color:#1f4468;">${escapeHtml(String(m.nama || '').toUpperCase())}</td></tr>` +
+          `<tr><td align="center" style="padding-top:10pt;font-size:10pt;color:#182b3b;">NOMOR INDUK SISWA NASIONAL (NISN)</td></tr>` +
+          `<tr><td align="center" style="border:2px solid #a9cbd9;border-radius:11px;font-size:14pt;font-weight:bold;color:#1f4468;">${escapeHtml(m.nisn || '-')}</td></tr>` +
+          `<tr><td align="center" style="padding-top:6pt;font-size:10pt;font-weight:bold;color:#182b3b;line-height:1.5;">TAHUN PELAJARAN: ${escapeHtml(sk.tahunAjaran || '-')}<br>KELOMPOK: ${escapeHtml(kelMurid || '-')}</td></tr>` +
+          `</table>` +
+          `<div style="height:5pt;"></div>` +
+          `<div style="height:78px;"><img src="${coverKidsSrc}" alt="Anak-anak sedang belajar" width="134" height="104" style="width:134px;height:104px;object-fit:contain;"></div>` +
+          `<div style="border-top:3px solid #acc8d3;padding-top:3pt;font-size:8pt;line-height:1.25;color:#182b3b;">` +
+          `<div style="font-family:'Baloo 2 Variable','Baloo 2',Arial,sans-serif;font-size:13pt;font-weight:800;color:#1f4468;">${escapeHtml(String(sk.nama || '').toUpperCase())}</div>` +
+          (coverAddress ? `<div>${escapeHtml(coverAddress)}</div>` : '') +
+          (coverContacts ? `<div>${escapeHtml(coverContacts)}</div>` : '') +
+          (sk.web ? `<div>${escapeHtml(sk.web)}</div>` : '') +
+          `</div></div></div>` +
           `<br clear="all" style="page-break-before:always">` +
           `<div align="center" style="font-size:12pt;font-weight:bold;border-bottom:2px solid #1F2937;padding-bottom:4pt;margin-bottom:6pt;">IDENTITAS SATUAN PAUD</div>` +
           `<table width="100%" cellspacing="0" cellpadding="2" style="font-size:9.5pt;">` +
@@ -194,19 +223,35 @@ export function buildWordHtml(state: RaportState, studentIndices: number[]): str
         breakHtml +
         coverAndIdentityHtml +
         kopBlock +
+        (tampil?.nab === false &&
+        tampil?.jd === false &&
+        tampil?.ls === false &&
+        tampil?.projek === false
+          ? capaianLegend
+          : '') +
         (tampil?.nab !== false || tampil?.jd !== false
           ? '<div style="font-size:11pt;font-weight:bold;margin-bottom:4pt;">1. Intrakurikuler</div>'
           : '') +
         (tampil?.nab !== false
           ? wordIntra(label?.nab || CURRICULUM.intrakurikulerGroups[0].defaultTitle, CURRICULUM.intrakurikulerGroups[0].items)
           : '') +
+        (tampil?.nab !== false &&
+        tampil?.jd === false &&
+        tampil?.ls === false &&
+        tampil?.projek === false
+          ? capaianLegend
+          : '') +
         (tampil?.jd !== false
           ? wordIntra(label?.jd || CURRICULUM.intrakurikulerGroups[1].defaultTitle, CURRICULUM.intrakurikulerGroups[1].items)
+          : '') +
+        (tampil?.jd !== false && tampil?.ls === false && tampil?.projek === false
+          ? capaianLegend
           : '') +
         (tampil?.ls !== false
           ? '<br clear="all" style="page-break-before:always">' +
             wordIntra(label?.ls || CURRICULUM.intrakurikulerGroups[2].defaultTitle, CURRICULUM.intrakurikulerGroups[2].items)
           : '') +
+        (tampil?.ls !== false && tampil?.projek === false ? capaianLegend : '') +
         (tampil?.projek !== false
           ? `<br clear="all" style="page-break-before:always">` +
             `<div style="font-size:11pt;font-weight:bold;">2. Kokurikuler</div>` +
@@ -215,12 +260,17 @@ export function buildWordHtml(state: RaportState, studentIndices: number[]): str
             `<table width="100%" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-size:8.5pt;">` +
             `<tr><th width="5%" style="background:#E2E8F0;border:1px solid #1F2937;">No</th><th width="18%" style="background:#E2E8F0;border:1px solid #1F2937;">Dimensi</th><th width="36%" style="background:#E2E8F0;border:1px solid #1F2937;">Deskripsi Dimensi</th><th width="41%" style="background:#E2E8F0;border:1px solid #1F2937;">Capaian Dimensi</th></tr>` +
             CURRICULUM.dplItems
-              .map(
-                (d) =>
-                  `<tr><td align="center" valign="top" style="border:1px solid #1F2937;">${d.no}</td><td align="center" valign="top" style="border:1px solid #1F2937;"><b>${escapeHtml(d.title)}</b></td><td valign="top" style="border:1px solid #1F2937;">${escapeHtml(d.desc)}</td><td valign="top" style="border:1px solid #1F2937;">${escapeHtml(getDeskripsiAspek(state, idx, d.key))}</td></tr>`
-              )
+              .map((d) => {
+                const cap = getDeskripsiAspek(state, idx, d.key);
+                const level = state.murid[idx]?.nilai?.level?.[d.key] || '';
+                const capHtml = level
+                  ? `<b>( ${escapeHtml(level)} )</b>${cap ? ` ${escapeHtml(cap)}` : ''}`
+                  : escapeHtml(cap || '-');
+                return `<tr><td align="center" valign="top" style="border:1px solid #1F2937;">${d.no}</td><td align="center" valign="top" style="border:1px solid #1F2937;"><b>${escapeHtml(d.title)}</b></td><td valign="top" style="border:1px solid #1F2937;">${escapeHtml(d.desc)}</td><td valign="top" style="border:1px solid #1F2937;">${capHtml}</td></tr>`;
+              })
               .join('') +
-            `</table>`
+            `</table>` +
+            capaianLegend
           : '') +
         (tampil?.g7 !== false
           ? `<br clear="all" style="page-break-before:always">` +
@@ -228,7 +278,7 @@ export function buildWordHtml(state: RaportState, studentIndices: number[]): str
               (tampil?.projek === false ? '2. Kokurikuler - ' : '') +
                 (label?.g7 || 'b. Tujuh Kebiasaan Murid Indonesia Hebat')
             )}</div>` +
-            `<table width="100%" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-size:9pt;">` +
+            `<table width="100%" cellspacing="0" cellpadding="3" style="border-collapse:collapse;font-size:8.5pt;line-height:1.2;">` +
             `<tr><th width="5%" style="background:#E2E8F0;border:1px solid #1F2937;">No</th><th width="18%" style="background:#E2E8F0;border:1px solid #1F2937;">Pembiasaan</th><th width="16%" style="background:#E2E8F0;border:1px solid #1F2937;">Capaian</th><th width="31%" style="background:#E2E8F0;border:1px solid #1F2937;">Refleksi</th><th width="30%" style="background:#E2E8F0;border:1px solid #1F2937;">Tindak Lanjut</th></tr>` +
             CURRICULUM.g7Items
               .map((g) => {
@@ -238,25 +288,23 @@ export function buildWordHtml(state: RaportState, studentIndices: number[]): str
               .join('') +
             `</table>`
           : '') +
-        `<br clear="all" style="page-break-before:always">` +
-        `<div align="center" style="font-size:12pt;font-weight:bold;border-bottom:2px solid #1F2937;padding-bottom:4pt;margin-bottom:10pt;">DATA PERTUMBUHAN DAN KEHADIRAN</div>` +
-        `<table width="100%" cellspacing="0" cellpadding="6" style="border-collapse:collapse;font-size:9.5pt;margin-bottom:10pt;">` +
-        `<tr><th colspan="2" align="left" style="background:#E2E8F0;border:1px solid #1F2937;">PERTUMBUHAN ANAK</th></tr>` +
+        `<div align="center" style="font-size:12pt;font-weight:bold;border-bottom:2px solid #1F2937;padding-top:6pt;padding-bottom:4pt;margin-bottom:10pt;">DATA PERTUMBUHAN DAN KEHADIRAN</div>` +
+        `<table width="100%" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-size:9pt;margin-bottom:5pt;">` +
+        `<tr><th colspan="2" align="center" style="background:#E2E8F0;border:1px solid #1F2937;">PERTUMBUHAN ANAK</th></tr>` +
         `<tr><td width="50%" align="center" style="border:1px solid #1F2937;">Tinggi Badan : ${escapeHtml(tbText)}</td><td width="50%" align="center" style="border:1px solid #1F2937;">Berat Badan : ${escapeHtml(bbText)}</td></tr>` +
         `</table>` +
-        `<table width="100%" cellspacing="0" cellpadding="6" style="border-collapse:collapse;font-size:9.5pt;margin-bottom:10pt;">` +
-        `<tr><th colspan="3" align="left" style="background:#E2E8F0;border:1px solid #1F2937;">KEHADIRAN</th></tr>` +
+        `<table width="100%" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-size:9pt;margin-bottom:5pt;">` +
+        `<tr><th colspan="3" align="center" style="background:#E2E8F0;border:1px solid #1F2937;">KEHADIRAN</th></tr>` +
         `<tr><td width="33%" align="center" style="border:1px solid #1F2937;">Sakit : ${escapeHtml(sText)}</td><td width="33%" align="center" style="border:1px solid #1F2937;">Izin : ${escapeHtml(iText)}</td><td width="34%" align="center" style="border:1px solid #1F2937;">Tanpa Keterangan : ${escapeHtml(aText)}</td></tr>` +
         `</table>` +
-        `<table width="100%" cellspacing="0" cellpadding="6" style="border-collapse:collapse;font-size:9.5pt;margin-bottom:8pt;">` +
-        `<tr><th align="left" style="background:#E2E8F0;border:1px solid #1F2937;">REFLEKSI ORANG TUA / WALI</th></tr>` +
-        `<tr><td height="75" valign="top" style="border:1px solid #1F2937;">${escapeHtml(n?.refleksi || '')}</td></tr>` +
+        `<table width="100%" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-size:9pt;margin-bottom:5pt;">` +
+        `<tr><th align="center" style="background:#E2E8F0;border:1px solid #1F2937;">REFLEKSI ORANG TUA / WALI</th></tr>` +
+        `<tr><td height="110" valign="top" style="border:1px solid #1F2937;">${escapeHtml(n?.refleksi || '')}</td></tr>` +
         `</table>` +
-        `<div style="font-size:8.5pt;font-style:italic;color:#475569;margin-bottom:18pt;">${escapeHtml(ketText)}</div>` +
         `<table width="100%" style="font-size:9.5pt;text-align:center;">` +
         `<tr><td width="33%"></td><td width="34%"></td><td width="33%">${escapeHtml(formatTitimangsa(sk))}</td></tr>` +
         `<tr><td>Orang Tua / Wali</td><td>Kepala ${escapeHtml(sk.nama || 'PAUD')}</td><td>Guru Kelompok</td></tr>` +
-        `<tr><td height="48"></td><td></td><td></td></tr>` +
+        `<tr><td height="30"></td><td></td><td></td></tr>` +
         `<tr><td>(____________________)</td><td><b>${escapeHtml(sk.kepsek || '')}</b></td><td><b>${escapeHtml(sk.guru || '')}</b></td></tr>` +
         `<tr><td></td><td>${sk.nip ? `NIP. ${escapeHtml(sk.nip)}` : ''}</td><td></td></tr>` +
         `</table>`
@@ -278,8 +326,24 @@ export function buildWordHtml(state: RaportState, studentIndices: number[]): str
   );
 }
 
-export function downloadWordFile(state: RaportState, studentIndices: number[], filename: string): void {
-  const html = buildWordHtml(state, studentIndices);
+export async function downloadWordFile(
+  state: RaportState,
+  studentIndices: number[],
+  filename: string
+): Promise<void> {
+  let coverKidsSrc = '/avatar.webp';
+  try {
+    const response = await fetch('/avatar.webp');
+    if (response.ok) {
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      let binary = '';
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      coverKidsSrc = `data:image/webp;base64,${btoa(binary)}`;
+    }
+  } catch {
+    // Use the public asset URL if embedding the image is unavailable.
+  }
+  const html = buildWordHtml(state, studentIndices, coverKidsSrc);
   const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

@@ -192,13 +192,10 @@ export const DPL_ITEMS: CurriculumAspectItem[] = [
 ];
 
 export const G7_ITEMS: G7Item[] = [
-  { no: 1, key: 'G7 Bangun Pagi', title: 'Bangun Pagi' },
-  { no: 2, key: 'G7 Taat Beribadah', title: 'Taat Beribadah' },
-  { no: 3, key: 'G7 Berolahraga', title: 'Berolahraga' },
-  { no: 4, key: 'G7 Makan Sehat dan Bergizi', title: 'Makan Sehat dan Bergizi' },
-  { no: 5, key: 'G7 Gemar Belajar', title: 'Gemar Belajar' },
-  { no: 6, key: 'G7 Aktif Bermasyarakat', title: 'Aktif Bermasyarakat' },
-  { no: 7, key: 'G7 Tidur Cepat', title: 'Tidur Cepat' },
+  { no: 1, key: 'G7 Berolahraga', title: 'Berolahraga' },
+  { no: 2, key: 'G7 Makan Sehat dan Bergizi', title: 'Makan Sehat dan Bergizi' },
+  { no: 3, key: 'G7 Gemar Belajar', title: 'Gemar Belajar' },
+  { no: 4, key: 'G7 Aktif Bermasyarakat', title: 'Aktif Bermasyarakat' },
 ];
 
 export const ALL_NARRATIVE_ITEMS: CurriculumAspectItem[] = [

@@ -736,44 +736,238 @@ body::after {
 }
 
 /* Hal 1 Cover */
-.rp-page-cover { padding: 18mm 16mm 16mm 16mm; }
-.rp-cover {
+.rp-page-cover { padding: 0; background: #fff; display: block; }
+.rp-cover-decoration {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.rp-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: transparent;
+  font-family: "Fredoka Variable", "Fredoka", "Trebuchet MS", Arial, Helvetica, sans-serif;
+  text-align: center;
+  color: #1f4468;
+}
+.rp-cover-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.rp-cover-heading-one {
+  top: 75px;
+  height: 70px;
+  color: #cf7a3e;
+  font-family: "Baloo 2 Variable", "Baloo 2", "Trebuchet MS", Arial, Helvetica, sans-serif;
+  font-size: 57px;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 2px 3px rgba(255,255,255,.9), 0 3px 6px rgba(120,70,30,.12);
+}
+.rp-cover-heading-two {
+  top: 132px;
+  height: 70px;
+  color: #1f4468;
+  font-family: "Baloo 2 Variable", "Baloo 2", "Trebuchet MS", Arial, Helvetica, sans-serif;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+.rp-cover-subheading {
+  top: 211px;
+  height: 34px;
+  color: #1f4468;
+  font-family: "Fredoka Variable", "Fredoka", "Trebuchet MS", Arial, Helvetica, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+.rp-cover-logo {
+  position: absolute;
+  left: 304px;
+  top: 308px;
+  z-index: 2;
+  width: 190px;
+  height: 190px;
+}
+.rp-cover-logo-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: 0;
+}
+.rp-cover-logo-fallback {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   align-items: center;
-  text-align: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 50%;
+  background: #e4e6fc;
+  color: #1f4468;
 }
-.rp-cover-title { font-size: 22pt; font-weight: 700; line-height: 1.25; letter-spacing: 0.3px; }
-.rp-cover-sub { font-size: 12.5pt; font-weight: 700; margin-top: 6pt; }
-.rp-cover-logo-box {
-  height: 54mm;
+.rp-cover-logo-fallback strong {
+  display: grid;
+  place-items: center;
+  width: 70%;
+  height: 70%;
+  border-radius: 50%;
+  background: #7b80f5;
+  color: #fff;
+  font-family: "Baloo 2 Variable", "Baloo 2", sans-serif;
+  font-size: 43px;
+}
+.rp-cover-logo-fallback span {
+  position: absolute;
+  left: 12%;
+  bottom: 11px;
+  width: 76%;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rp-cover-ribbon {
+  position: absolute;
+  left: 281px;
+  top: 478px;
+  z-index: 2;
+  width: 232px;
+  height: 64px;
+  overflow: visible;
+}
+.rp-cover-card {
+  position: absolute;
+  left: 104px;
+  top: 594px;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 588px;
+  height: 302px;
+  border: 7px solid #a9cbd9;
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 6px 14px rgba(0,0,0,.18);
+}
+.rp-cover-card-inset {
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #ecd0a4;
+  border-radius: 23px;
+}
+.rp-cover-label-name,
+.rp-cover-label-nisn {
+  z-index: 2;
+  height: 24px;
+  color: #222;
+  font-size: 14px;
+}
+.rp-cover-label-name { top: 626px; }
+.rp-cover-field {
+  position: absolute;
+  left: 140px;
+  z-index: 2;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  width: 514px;
+  border: 2px solid #a9cbd9;
+  border-radius: 11px;
+  background: #fff;
+  color: #1f4468;
+  font-family: "Baloo 2 Variable", "Baloo 2", "Trebuchet MS", Arial, Helvetica, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
 }
-.rp-cover-logo-img { max-width: 52mm; max-height: 52mm; object-fit: contain; }
-.rp-cover-logo-empty { color: #94A3B8; font-size: 10pt; background: #F8FAFC; padding: 18pt 28pt; border-radius: 6pt; }
-.rp-cover-mid { width: 100%; display: flex; flex-direction: column; align-items: center; }
-.rp-cover-field-lbl { font-size: 9.5pt; font-weight: 700; margin-bottom: 4pt; letter-spacing: 0.2px; }
-.rp-cover-box {
-  width: 136mm;
-  max-width: 100%;
-  border: 2px solid #1F2937;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  padding: 5pt 10pt;
-  word-break: break-word;
+.rp-cover-field-name { top: 655px; height: 49px; }
+.rp-cover-field-nisn { top: 750px; height: 49px; }
+.rp-cover-field span {
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.rp-cover-box-nama { min-height: 13mm; font-size: 15.5pt; }
-.rp-cover-box-nisn { min-height: 10.5mm; font-size: 13.5pt; }
-.rp-cover-meta { margin-top: 16pt; font-size: 10.5pt; font-weight: 700; line-height: 1.55; }
-.rp-cover-bottom { font-size: 9.5pt; line-height: 1.4; max-width: 165mm; }
-.rp-cover-sek { font-size: 15pt; font-weight: 700; margin-bottom: 4pt; }
+.rp-cover-label-nisn {
+  top: 721px;
+  font-size: 13px;
+}
+.rp-cover-year {
+  top: 815px;
+  height: 24px;
+  z-index: 2;
+  color: #222;
+  font-size: 14px;
+}
+.rp-cover-group {
+  top: 840px;
+  height: 24px;
+  z-index: 2;
+  color: #222;
+  font-size: 14px;
+}
+.rp-cover-footer-bar {
+  position: absolute;
+  top: 1014px;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 109px;
+  box-sizing: border-box;
+  border-top: 3px solid #acc8d3;
+  background: #fff;
+}
+.rp-cover-kids {
+  position: absolute;
+  left: 330px;
+  top: 921px;
+  z-index: 4;
+  width: 134px;
+  height: 104px;
+  object-fit: contain;
+}
+.rp-cover-school {
+  top: 1030px;
+  height: 30px;
+  z-index: 2;
+  color: #1f4468;
+  font-family: "Baloo 2 Variable", "Baloo 2", "Trebuchet MS", Arial, Helvetica, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+}
+.rp-cover-address,
+.rp-cover-contacts,
+.rp-cover-website {
+  height: 18px;
+  z-index: 2;
+  color: #182b3b;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rp-cover-address { top: 1059px; }
+.rp-cover-contacts { top: 1077px; }
+.rp-cover-website { top: 1095px; }
 
 /* Hal 2 Identitas */
 .rp-sec-bar {
@@ -915,11 +1109,60 @@ body::after {
 .rp-col-dref { font-size: 7.9pt !important; }
 
 .rp-table-g7 td {
-  padding: 5.5pt 6pt;
+  padding: 4pt 5pt;
   vertical-align: top;
-  font-size: 8.7pt;
-  line-height: 1.36;
+  font-size: 8.2pt;
+  line-height: 1.3;
   text-align: left;
+}
+.rp-table-g7 th {
+  padding: 3.5pt 4pt;
+  font-size: 8.4pt;
+  line-height: 1.25;
+}
+.rp-final-g7-title {
+  font-size: 9pt;
+  margin-bottom: 3pt;
+}
+.rp-cap-level { color: #173f5f; white-space: nowrap; }
+.rp-capaian-legend { margin: 3pt 0 0; font-size: 7.8pt; line-height: 1.2; }
+.rp-final-growth {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-top: 7pt;
+}
+.rp-page-content-final .rp-table-box td {
+  padding: 4pt 6pt;
+  font-size: 9pt;
+}
+.rp-page-content-final .rp-box-row td {
+  height: 9mm;
+}
+.rp-page-content-final .rp-table-refleksi {
+  flex: 1;
+  height: 100%;
+  min-height: 24mm;
+  margin-top: 6pt !important;
+}
+.rp-page-content-final .rp-refleksi-cell {
+  height: 100%;
+  min-height: 24mm;
+  padding: 5pt 7pt;
+  font-size: 8.8pt;
+  line-height: 1.3;
+}
+.rp-page-content-final .rp-ket {
+  margin-top: 4pt;
+  line-height: 1.2;
+}
+.rp-page-content-final .rp-ttd-grid {
+  margin-top: 9pt;
+  padding-bottom: 2pt;
+  font-size: 9pt;
+}
+.rp-page-content-final .rp-ttd-gap {
+  height: 12mm;
 }
 .rp-col-g7n { text-align: center !important; vertical-align: middle !important; }
 .rp-col-g7c { text-align: center !important; vertical-align: middle !important; font-weight: 600; }

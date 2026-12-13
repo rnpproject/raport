@@ -79,7 +79,7 @@ function renderKopAndInfo(state: RaportState, studentIndex: number): string {
     `<div class="rp-kop">` +
     `<div class="rp-kop-side">${logoHtml}</div>` +
     `<div class="rp-kop-center">` +
-    `<div class="rp-kop-l1">LAPORAN HASIL BELAJAR MURID</div>` +
+    `<div class="rp-kop-l1">LAPORAN PENILAIAN PERKEMBANGAN PESERTA DIDIK</div>` +
     `<div class="rp-kop-l2">${escapeHtml(String(sk.nama || '').toUpperCase())}</div>` +
     `<div class="rp-kop-l3">Tahun Pelajaran ${escapeHtml(sk.tahunAjaran || '')}</div>` +
     `</div>` +
@@ -236,7 +236,7 @@ export function renderStudentReportHtml(
       COVER_BACKGROUND_SVG +
       `<div class="rp-cover">` +
       `<div class="rp-cover-row rp-cover-heading-one"><span>LAPORAN</span></div>` +
-      `<div class="rp-cover-row rp-cover-heading-two"><span>HASIL BELAJAR MURID</span></div>` +
+      `<div class="rp-cover-row rp-cover-heading-two"><span>PENILAIAN PERKEMBANGAN PESERTA DIDIK</span></div>` +
       `<div class="rp-cover-row rp-cover-subheading"><span>PENDIDIKAN ANAK USIA DINI (PAUD)</span></div>` +
       `<div class="rp-cover-logo">${logoCoverHtml}</div>` +
       `<svg class="rp-cover-ribbon" viewBox="0 0 232 64" role="img" aria-label="${escapeHtml(coverSchoolName)}">` +

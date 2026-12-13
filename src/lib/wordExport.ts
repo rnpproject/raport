@@ -65,7 +65,7 @@ export function buildWordHtml(
         `<tr>` +
         `<td width="16%" align="center" valign="middle">${logoKop}</td>` +
         `<td width="68%" align="center" valign="middle">` +
-        `<div style="font-size:13.5pt;font-weight:bold;">LAPORAN HASIL BELAJAR MURID</div>` +
+        `<div style="font-size:13.5pt;font-weight:bold;">LAPORAN PENILAIAN PERKEMBANGAN PESERTA DIDIK</div>` +
         `<div style="font-size:11.5pt;font-weight:bold;">${escapeHtml(String(sk.nama || '').toUpperCase())}</div>` +
         `<div style="font-size:9.5pt;">Tahun Pelajaran ${escapeHtml(sk.tahunAjaran || '')}</div>` +
         `</td>` +
@@ -164,7 +164,7 @@ export function buildWordHtml(
           coverBackgroundSvg +
           `<div style="position:relative;z-index:1;font-family:'Fredoka Variable','Trebuchet MS',Arial,sans-serif;color:#173f5f;">` +
           `<div style="font-family:'Baloo 2 Variable','Baloo 2',Arial,sans-serif;font-size:42pt;font-weight:800;color:#cf7a3e;line-height:1;">LAPORAN</div>` +
-          `<div style="font-family:'Baloo 2 Variable','Baloo 2',Arial,sans-serif;font-size:30pt;font-weight:800;color:#1f4468;line-height:1;margin-top:5pt;">HASIL BELAJAR MURID</div>` +
+          `<div style="font-family:'Baloo 2 Variable','Baloo 2',Arial,sans-serif;font-size:20pt;font-weight:800;color:#1f4468;line-height:1;margin-top:5pt;">PENILAIAN PERKEMBANGAN PESERTA DIDIK</div>` +
           `<div style="font-family:'Fredoka Variable','Fredoka',Arial,sans-serif;font-size:15pt;font-weight:600;margin-top:14pt;">PENDIDIKAN ANAK USIA DINI (PAUD)</div>` +
           `<table align="center" cellspacing="0" cellpadding="0" style="margin:34pt auto 0;border-collapse:separate;"><tr><td width="190" height="190" align="center" valign="middle" style="border:5px solid #a9cbd9;outline:2px solid #ecd0a4;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(33,58,84,.2);">${logoCover}</td></tr></table>` +
           `<table align="center" cellspacing="0" cellpadding="5" style="margin:-5pt auto 25pt;border-collapse:collapse;background:#fff;border:2px solid #a9c8d4;"><tr><td style="font-size:10pt;font-weight:bold;color:#1f4468;">${escapeHtml(String(sk.nama || 'SATUAN PAUD').toUpperCase())}</td></tr></table>` +
@@ -316,7 +316,7 @@ export function buildWordHtml(
     `<html xmlns:o="urn:schemas-microsoft-com:office:office" ` +
     `xmlns:w="urn:schemas-microsoft-com:office:word" ` +
     `xmlns="http://www.w3.org/TR/REC-html40">` +
-    `<head><meta charset="utf-8"><title>Laporan Hasil Belajar Murid</title>` +
+    `<head><meta charset="utf-8"><title>Laporan Penilaian Perkembangan Peserta Didik</title>` +
     `<style>` +
     `@page Section1 { size: 210mm 297mm; margin: 14mm 14mm 14mm 14mm; mso-page-orientation: portrait; } ` +
     `div.Section1 { page: Section1; font-family: Arial, sans-serif; color: #1F2937; } ` +

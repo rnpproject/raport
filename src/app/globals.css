@@ -779,10 +779,10 @@ body::after {
   height: 70px;
   color: #1f4468;
   font-family: "Baloo 2 Variable", "Baloo 2", "Trebuchet MS", Arial, Helvetica, sans-serif;
-  font-size: 40px;
+  font-size: 27px;
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -1px;
+  letter-spacing: -0.5px;
 }
 .rp-cover-subheading {
   top: 211px;
